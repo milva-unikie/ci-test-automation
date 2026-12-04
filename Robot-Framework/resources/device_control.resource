@@ -180,19 +180,6 @@ Wake up device
     Press Button      ${SWITCH_BOT}-ON
     Check If Device Is Available    retry=30s   action=suspend
 
-Wait Until Device Is Down
-    [Arguments]    ${power_off}=${False}    ${check_iterations}=60
-    IF  "${SERIAL_PORT}" == "NONE"
-        IF  ${power_off}
-            ${time}   Verify shutdown via network    required_down_count=1  iterations=${check_iterations}
-        ELSE
-            ${time}   Verify shutdown via network   iterations=${check_iterations}
-        END
-    ELSE
-        ${time}  ${verified_via_serial}   Verify shutdown via serial
-    END
-    RETURN    ${time}
-
 Verify shutdown via network
     [Documentation]    Check ping and port 22 until device stops responding both.
     ...                "Connection refused" is NOT considered as powered off.

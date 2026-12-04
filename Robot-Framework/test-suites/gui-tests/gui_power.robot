@@ -94,7 +94,12 @@ Shutdown from power menu
     Select power menu option   x=925   y=120   confirmation=True
 
     ${start_time}     Get Time    epoch
-    ${end_time}       Wait Until Device Is Down
+    IF  "${SERIAL_PORT}" == "NONE"
+        Log           Serial port is not defined, measuring shutdown time via network. This can be inaccurate.   console=True
+        ${end_time}   Verify shutdown via network
+    ELSE
+        ${end_time}   Verify shutdown via serial
+    END
     ${elapsed}        Evaluate    ${end_time} - ${start_time}
     Log               Shutdown took ${elapsed} seconds   console=True
     #  Wait time extended from 10 to 20 due to SSRCSP-9231

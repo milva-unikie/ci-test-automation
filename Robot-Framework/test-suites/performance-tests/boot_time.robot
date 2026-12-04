@@ -66,13 +66,7 @@ Measure Orin Shutdown Time
 Measure Orin Hard Boot Time
     [Documentation]  Measure how long it takes to device to boot up with hard reboot
     [Tags]           SP-T400  orin-agx  orin-agx-64  orin-nx  lab-only
-    Log To Console                Shutting down by switching the power off
-    Turn Off Power
-    Wait Until Device Is Down     power_off=${True}     check_iterations=60
-    Close All Connections
-    Log To Console                The device has shut down
-    Log To Console                Booting the device by switching the power on
-    Turn On Power
+    Reboot Orin
     Get Time To Ping              plot_name=Hard Boot Times
 
 
@@ -125,14 +119,7 @@ Get Shutdown Time
 Get Serial Shutdown Time
     Soft Shutdown Device
     ${start_time_epoch}           DateTime.Get Current Date   result_format=epoch
-    ${shutdown_time_epoch}  ${verified_via_serial}    Verify shutdown via serial    open_serial_port=${False}
-    IF  not ${verified_via_serial}
-        ${skip_msg}               Catenate  SEPARATOR=\n
-        ...                       Shutdown time verification via serial failed, fell back to
-        ...                       'Verify shutdown via network' which is not accurate.
-        ...                       Skipping the test.
-        SKIP                      ${skip_msg}
-    END
+    ${shutdown_time_epoch}        Verify shutdown via serial    open_serial_port=${False}
     ${shutdown_time}              Evaluate    int(${shutdown_time_epoch}) - int(${start_time_epoch})
     Log                           Shutdown time measured via Serial output: ${shutdown_time}   console=True
     RETURN                        ${shutdown_time}    ${start_time_epoch}
