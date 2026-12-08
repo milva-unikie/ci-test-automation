@@ -247,7 +247,7 @@ Open serial connection for shutdown monitoring
 
 Get shutdown indicator
     IF  ${IS_LAPTOP}
-        ${shutdown_indicator}    Set Variable    System Power Off
+        ${shutdown_indicator}    Set Variable    System Power Off FAIL THIS
     ELSE
         ${shutdown_indicator}    Set Variable    Shutting dow
     END
