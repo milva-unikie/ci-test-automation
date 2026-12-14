@@ -280,6 +280,23 @@ class PerformanceDataProcessing:
             threshold,
         )
 
+    @keyword
+    def plot_saved_app_launch_data(
+        self,
+        apps_file,
+        job,
+        device_type,
+        default_threshold,
+        storedisk_threshold,
+    ):
+        return self.app_launch.plot_saved_app_launch_data(
+            apps_file,
+            job,
+            device_type,
+            default_threshold,
+            storedisk_threshold,
+        )
+
     @keyword("Save VM Memory Snapshot Data")
     def save_vm_memory_snapshot_data(self, test_name, vm_mem_data):
         return self.vm_memory.save_vm_memory_snapshot_data(test_name, vm_mem_data)

@@ -1,5 +1,7 @@
 import csv
+import json
 import logging
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 
@@ -7,7 +9,8 @@ from performance_data.plotting_helpers import save_plot, start_plot
 
 
 class AppLaunchProcessor:
-    MAX_PLOT_DATA_POINTS = 100
+    MAX_PLOT_DATA_POINTS = 45
+    MIN_PLOT_BUILD_NUMBER = 10_000
 
     def __init__(self, processing):
         self.processing = processing
@@ -43,6 +46,16 @@ class AppLaunchProcessor:
     def read_applaunch_csv_and_plot(self, test_name, threshold):
         threshold = float(threshold)
         raw_data = self._read_indexed_metric_csv(test_name, 1)
+        latest_launch_time = raw_data['metric'][-1]
+        plot_data = [
+            (build, metric)
+            for build, metric in zip(raw_data['commit'], raw_data['metric'])
+            if self._has_plot_build_number(build)
+        ]
+        raw_data = {
+            'commit': [build for build, _ in plot_data],
+            'metric': [metric for _, metric in plot_data],
+        }
         self.processing.stats.trim_plot_data(raw_data, self.MAX_PLOT_DATA_POINTS)
         data = {
             'commit': raw_data['commit'],
@@ -72,4 +85,45 @@ class AppLaunchProcessor:
             close=True,
         )
 
-        return False if data['launch_time'][-1] > threshold else True
+        return False if latest_launch_time > threshold else True
+
+    def plot_saved_app_launch_data(
+        self,
+        apps_file,
+        job,
+        device_type,
+        default_threshold,
+        storedisk_threshold,
+    ):
+        with open(apps_file, encoding='utf-8') as apps_json:
+            apps = json.load(apps_json)
+
+        test_name = 'Start COSMIC Settings via GUI'
+        csv_file = Path(self.processing.data_dir) / f'{self.processing.device}_{test_name}.csv'
+        if not csv_file.is_file():
+            return []
+
+        app = next(
+            (app for app in apps.values() if app.get('display_name') == 'COSMIC Settings'),
+            {},
+        )
+        if 'storeDisk' in job:
+            threshold = storedisk_threshold
+        else:
+            app_thresholds = app.get('app_launch_time_thresholds', default_threshold)
+            threshold = self.processing.get_app_launch_threshold(
+                app_thresholds,
+                default_threshold,
+                job,
+                device_type,
+            )
+
+        self.read_applaunch_csv_and_plot(test_name, threshold)
+        return [test_name]
+
+    def _has_plot_build_number(self, build):
+        try:
+            build_number = int(build.split('-', 1)[0])
+        except ValueError:
+            return False
+        return build_number >= self.MIN_PLOT_BUILD_NUMBER
