@@ -329,7 +329,7 @@ Run Raw Grafana Query
 
 Skip If Grafana Unreachable
     [Arguments]      ${since}=5m
-    ${stdout}    ${rc}    Run Raw Grafana Query    {machine="${device_id}"}   ${since}
+    ${stdout}    ${rc}    Run Raw Grafana Query    {machine="does-not-exist"}   ${since}
     Skip If    $rc != 0    Grafana/Loki unreachable (query exit code ${rc})
     Log To Console   Checked that Grafana server is available
 
