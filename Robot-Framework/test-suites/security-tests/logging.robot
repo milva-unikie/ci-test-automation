@@ -44,29 +44,21 @@ Check Grafana log forwarding after disconnected state
     Skip If Grafana Unreachable
     Switch to vm      ${ADMIN_VM}
     ${id}             Get Actual Device ID
-    Log To Console    Creating log entry and verifying forwarding to grafana
-    Run Command       logger --priority=user.info "logtest0_${BUILD_ID}"    sudo=True
-    Wait Until Keyword Succeeds  60s  5s  Check VM Log on Grafana  ${id}  ${ADMIN_VM}  2m  ${True}  logtest0_${BUILD_ID}
-    Log To Console    Initial check for log forwarding passed
-
-    Log To Console    Blocking log forwarding from admin-vm
-    ${rule}           Set Variable   OUTPUT -p tcp --dport 443 -m owner --uid-owner "$(systemctl show alloy -p UID --value)" -j REJECT
-    Run Command       iptables -I ${rule}    sudo=True
-    Sleep             3
-    Log To Console    Creating log entry
-    Run Command       logger --priority=user.info "logtest1_${BUILD_ID}"    sudo=True
-    Wait              50
-
-    Check VM Log on Grafana      ${id}   ${ADMIN_VM}   2m   ${False}   logtest1_${BUILD_ID}
-    Log To Console               Verified that iptables rule is blocking log forwarding
-    # UART capture added to debug Orin boot failure
-    Start UART Log Capture
-    Soft Reboot Device And Connect
-    Delete All Ports
-    Set Global Variable    ${UART_CAPTURE_ACTIVE}    ${False}
-    Wait Until Keyword Succeeds  120s  5s  Check VM Log on Grafana     ${id}   ${ADMIN_VM}   5m   ${True}   logtest1_${BUILD_ID}
-    Log To Console               Checked that log is forwarded after clearing the iptables rule by reboot
+    ${run_id}         Get Time    epoch
+    Check Grafana Log Forwarding Once    ${id}    ${run_id}
     [Teardown]       Run Keyword If Test Failed    Handle Grafana Log Check Failure
+
+Check Grafana log forwarding after disconnected state 10 times
+    [Documentation]  Run the disconnected-state log forwarding check ten times
+    [Tags]           grafana-forwarding-repeat  orin-agx  orin-agx-64  orin-nx  lab-only
+    Skip If Grafana Unreachable
+    Switch to vm      ${ADMIN_VM}
+    ${id}             Get Actual Device ID
+    FOR    ${iteration}    IN RANGE    1    11
+        ${run_id}    Get Time    epoch
+        Check Grafana Log Forwarding Once    ${id}    ${run_id}_${iteration}
+    END
+    [Teardown]    Run Keyword If Test Failed    Handle Grafana Log Check Failure
 
 Persist journal upload cursors across reboots
     [Documentation]    Verify that rebooting audio-vm does not replay journal entries already received by admin-vm.
@@ -120,6 +112,38 @@ Is password revealed in Grafana
     ${found}  ${logs}    Get logs by key words   ${pw}
     Should Not Be True   ${found}    ALERT: password leak to grafana detected
 
+Check Grafana Log Forwarding Once
+    [Arguments]    ${id}    ${run_id}
+    Switch to vm    ${ADMIN_VM}
+    ${initial_log}    Set Variable    logtest0_${BUILD_ID}_${run_id}
+    ${disconnected_log}    Set Variable    logtest1_${BUILD_ID}_${run_id}
+    Log To Console    Creating log entry and verifying forwarding to grafana
+    Run Command    logger --priority=user.info "${initial_log}"    sudo=True
+    Wait Until Keyword Succeeds    60s    5s    Check VM Log on Grafana
+    ...    ${id}    ${ADMIN_VM}    2m    ${True}    ${initial_log}
+    Log To Console    Initial check for log forwarding passed
+
+    Log To Console    Blocking log forwarding from admin-vm
+    ${rule}    Set Variable
+    ...    OUTPUT -p tcp --dport 443 -m owner --uid-owner "$(systemctl show alloy -p UID --value)" -j REJECT
+    Run Command    iptables -I ${rule}    sudo=True
+    Sleep    3
+    Log To Console    Creating log entry
+    Run Command    logger --priority=user.info "${disconnected_log}"    sudo=True
+    Wait    50
+
+    Check VM Log on Grafana    ${id}    ${ADMIN_VM}    2m    ${False}    ${disconnected_log}
+    Log To Console    Verified that iptables rule is blocking log forwarding
+    # UART capture added to debug Orin boot failure
+    ${uart_file}    Set Variable    ${BOOT_DIAGNOSTICS_DIR}/${BUILD_ID}_${run_id}.txt
+    Start UART Log Capture    ${uart_file}
+    Soft Reboot Device And Connect
+    Delete All Ports
+    Set Global Variable    ${UART_CAPTURE_ACTIVE}    ${False}
+    Wait Until Keyword Succeeds    120s    5s    Check VM Log on Grafana
+    ...    ${id}    ${ADMIN_VM}    5m    ${True}    ${disconnected_log}
+    Log To Console    Checked that log is forwarded after clearing the iptables rule by reboot
+
 Verify Time And Log Sealing In VMs
     [Documentation]    Verify clock offset and log sealing in VMs
     [Arguments]        ${failures}    ${expected_offset_seconds}    ${log}    @{vms}
@@ -165,6 +189,8 @@ Restore Time And Verify Log Sealing In VMs
     END
 
 Handle Grafana Log Check Failure
+    Delete All Ports
+    Set Global Variable    ${UART_CAPTURE_ACTIVE}    ${False}
     Reboot Orin if ssh connection dropped
     IF    'Logs check status is False, but expected True' in $TEST_MESSAGE
         Log Error   Rate limit  Check Grafana log forwarding after disconnected state failed (${TEST MESSAGE})
