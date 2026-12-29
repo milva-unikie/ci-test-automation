@@ -22,17 +22,11 @@ appear at `result/bin/ghaf-robot`.
 To enter a devshell, where you can run `robot` (instead of the wrapper) and all
 the Python dependencies are available, run `nix develop`.
 
-The shell includes Robotidy for formatting Robot Framework files. Preview changes with:
+Use `robocop-check` to preview formatting and lint fixes without editing files.
+Use `robocop-fix` to apply formatting and available lint fixes.
 
-```sh
-robotidy --diff Robot-Framework
-```
-
-To apply the formatting, enable overwrite explicitly:
-
-```sh
-robotidy --overwrite Robot-Framework
-```
+With no arguments, both commands scan the checkout's `Robot-Framework` directory from anywhere in
+the repo. Pass a `.robot` or `.resource` file or a directory to limit the scope to that path.
 
 ## Nightly HW regression analysis
 
@@ -51,26 +45,30 @@ For more information, see [README.md](./KMTronic/README.md).
 
 When contributing to this repo you should take the git commit hook into use.
 
-The hooks check the commit message for common mistakes against [current Ghaf commit message guidelines](https://github.com/tiiuae/ghaf/blob/main/CONTRIBUTING.md#commit-message-guidelines) and refuse commits when staged Robot Framework files need Robotidy formatting.
+The commit message hook checks for common mistakes using the
+[current Ghaf commit message guidelines](https://github.com/tiiuae/ghaf/blob/main/CONTRIBUTING.md#commit-message-guidelines).
+
+The Robocop pre-commit hook checks staged `.robot` and `.resource` files for formatting and lint issues.
+Run `git hook run pre-commit` in the devshell to see what the hook reports before committing.
 
 ### Installing git hooks
 
-Entering ``nix develop`` installs commit message and the Robotidy pre-commit hooks automatically. You can also install the commit message hook separately with ``./githooks/install-git-hooks.sh``.
+Entering `nix develop` installs commit message and the Robocop pre-commit hooks automatically. You can also install the commit message hook separately with `./githooks/install-git-hooks.sh`.
 
 If you have branches before the git hooks were committed to the repo, you'll have to either rebase them on top of main branch or cherry pick the git hooks commit into your branch.
 
 Also note that any existing commit messages in any branch won't be checked, only new commit messages will be checked.
 
-If you encounter any issues with the hooks, please report them. You can remove either hook by deleting its symlink from ``.git/hooks``.
+If you encounter any issues with the hooks, please report them. You can remove either hook by deleting its symlink from `.git/hooks`.
 
 ## Licensing
 
 This repository uses following licenses:
 
-| License Full Name | SPDX Short Identifier | Description
-| --- | --- | ---
-| Apache License 2.0 | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) | Source code
-| GNU General Public License | [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html) | Source code: drcontrol
-| Creative Commons Attribution Share Alike 4.0 International | [CC-BY-SA-4.0](https://spdx.org/licenses/CC-BY-SA-4.0.html) | Documentation
+| License Full Name                                          | SPDX Short Identifier                                       | Description            |
+| ---------------------------------------------------------- | ----------------------------------------------------------- | ---------------------- |
+| Apache License 2.0                                         | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html)     | Source code            |
+| GNU General Public License                                 | [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html)       | Source code: drcontrol |
+| Creative Commons Attribution Share Alike 4.0 International | [CC-BY-SA-4.0](https://spdx.org/licenses/CC-BY-SA-4.0.html) | Documentation          |
 
 See [LICENSE.Apache-2.0](./LICENSES/LICENSE.Apache-2.0), [LICENSE.GPLv3](./LICENSES/LICENSE.GPLv3), and [LICENSE.CC-BY-SA-4.0](./LICENSES/LICENSE.CC-BY-SA-4.0) for the full license text.

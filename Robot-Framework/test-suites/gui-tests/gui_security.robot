@@ -19,9 +19,9 @@ Test Tags           gui-security  lenovo-x1  darter-pro
 *** Test Cases ***
 Check Access List In Trusted Browser
     [Tags]        SP-T362
-    [Template]    Check Access List In Trusted Browser Template
     [Timeout]     15 minutes
     [Setup]       Run Keywords   GUI App Test Setup   AND   Collect whitelist debug logs
+    [Template]    Check Access List In Trusted Browser Template
     # Pages outside access list shouldn't be available via Trusted Browser. Http and https have different errors
     https://yle.fi                          text_to_find=This site can’t be reached     precision_percent=90
     http://yle.fi                           text_to_find=Access Denied

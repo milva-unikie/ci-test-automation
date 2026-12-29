@@ -1,7 +1,8 @@
-"""Robotidy transformer that applies the repository's tag ordering."""
+"""Robocop formatter that applies the repository's tag ordering."""
 
 from robot.api import Token
-from robotidy.transformers import Transformer
+from robocop.formatter.disablers import skip_section_if_disabled
+from robocop.formatter.formatters import Formatter
 
 
 TAG_PRIORITY = [
@@ -22,7 +23,7 @@ def tag_priority(tag: str):
     return (1, normalized)
 
 
-class OrganizeRobotTags(Transformer):
+class OrganizeRobotTags(Formatter):
     """Sort suite and test tags using the repository's tag priority rules."""
 
     @staticmethod
@@ -44,12 +45,17 @@ class OrganizeRobotTags(Transformer):
             )
         setting.tokens = tuple(tokens)
 
+    @skip_section_if_disabled
     def visit_SettingSection(self, node):
         for setting in node.body:
             setting_type = getattr(setting, "type", "")
             if setting_type.replace("_", "").replace(" ", "") == "TESTTAGS":
                 self.sort_setting_tags(setting)
         return node
+
+    @skip_section_if_disabled
+    def visit_TestCaseSection(self, node):
+        return self.generic_visit(node)
 
     def visit_TestCase(self, node):
         for setting in node.body:

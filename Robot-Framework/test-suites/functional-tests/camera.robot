@@ -23,8 +23,8 @@ ${VIDEO_DIR}    ${OUTPUT_DIR}/outputs/camera
 Check Camera in VMs
     [Documentation]  Check that camera is not available by default
     [Tags]           SP-T235
-    [Template]       Check Camera Availability In VM
     [Setup]          Set Camera VM List
+    [Template]       Check Camera Availability In VM
     FOR  ${vm}  IN  @{camera_vms}
         ${vm}
     END

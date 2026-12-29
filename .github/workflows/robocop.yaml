@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Technology Innovation Institute (TII)
 # SPDX-License-Identifier: Apache-2.0
 
-name: Robotidy
+name: Robocop
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
       - main
 
 jobs:
-  robotidy:
+  robocop:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

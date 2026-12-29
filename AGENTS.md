@@ -9,7 +9,8 @@
   - Add comments only when logic is not obvious.
   - Do not 'git add' or 'git commit'.
   - Avoid longer than 121 chars lines if possible.
-  - Apply 'robotidy --diff Robot-Framework' to the changed files. Conform to suggested changes by robotidy if they are correct.
+  - In `nix develop`, run `robocop-check` with the changed `.robot` and `.resource` file paths.
+    Review the suggestions and use `robocop-fix` with the same paths to apply fixes.
 
   ## Review requests
   - Ensure passwords are not leaked to test reports or journalctl.

@@ -41,8 +41,8 @@ VM Nix store matches its provided closure
 Host system path is not visible in VMs
     [Documentation]    Verify that the host's current system closure root does not leak into any VM
     [Tags]             SP-T506  excl-storedisk
-    [Template]         Host system path is not visible in VMs
     [Setup]            Set Host system path
+    [Template]         Host system path is not visible in VMs
     FOR    ${vm}    IN    @{VM_LIST}
         ${vm}
     END

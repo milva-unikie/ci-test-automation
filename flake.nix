@@ -28,17 +28,15 @@
       let
         pkgs = nixpkgs.legacyPackages.${system};
         callPythonPackage = pkgs.python3Packages.callPackage;
-        robotframework-tidy = pkgs.robotframework-tidy.overridePythonAttrs (_: {
-          doCheck = false;
-        });
+        robotframework-robocop = pkgs.robotframework-robocop;
         pre-commit-check = git-hooks.lib.${system}.run {
           src = ./.;
           hooks = {
-            robotidy = {
+            robocop = {
               enable = true;
-              name = "Robotidy";
-              entry = "${./githooks/check-robotidy.sh}";
-              extraPackages = [ robotframework-tidy ];
+              name = "Robocop";
+              entry = "${./githooks/check-robocop.sh}";
+              extraPackages = [ robotframework-robocop ];
               files = "\\.(robot|resource)$";
               pass_filenames = true;
             };
@@ -107,10 +105,44 @@
                 KMTronic
               ])
             ))
-          ]) ++ [ robotframework-tidy self.packages.${system}.drcontrol ] ++ pre-commit-check.enabledPackages;
+          ]) ++ [ robotframework-robocop self.packages.${system}.drcontrol ] ++ pre-commit-check.enabledPackages;
 
           shellHook = pre-commit-check.shellHook + ''
             export PYTHONPATH="${./Robot-Framework}''${PYTHONPATH:+:$PYTHONPATH}"
+
+            _robocop_default_path() {
+              local repo_root
+              repo_root=$(git rev-parse --show-toplevel) || return $?
+              printf '%s/Robot-Framework\n' "$repo_root"
+            }
+
+            robocop-check() {
+              if (($# == 0)); then
+                local default_path
+                default_path=$(_robocop_default_path) || return $?
+                set -- "$default_path"
+              fi
+
+              local status=0
+              robocop format --check --diff "$@" || status=$?
+              robocop check --silent "$@" || {
+                status=$?
+                robocop check --diff "$@" || status=$?
+              }
+              return "$status"
+            }
+
+            robocop-fix() {
+              if (($# == 0)); then
+                local default_path
+                default_path=$(_robocop_default_path) || return $?
+                set -- "$default_path"
+              fi
+
+              robocop format --overwrite "$@" &&
+                robocop check --fix "$@"
+            }
+
             if [ -x ./githooks/install-git-hooks.sh ]; then
               if ! ./githooks/install-git-hooks.sh; then
                 echo "Git hooks were not installed. Resolve the hook conflict or run the installer manually." >&2

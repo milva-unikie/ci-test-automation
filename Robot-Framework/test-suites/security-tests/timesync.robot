@@ -48,8 +48,8 @@ Time synchronization
 
 Update system time from internet in VMs
     [Tags]            SP-T217
-    [Template]        Update system time from internet in ${vm}
     [Setup]           VM Time Update Setup
+    [Template]        Update system time from internet in ${vm}
     FOR    ${vm}    IN    @{VM_LIST}
         ${vm}
     END

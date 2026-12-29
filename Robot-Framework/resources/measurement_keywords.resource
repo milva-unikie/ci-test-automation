@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
-*** Settings ***    # robotidy: off
+*** Settings ***    # robocop: fmt: off
 Resource            ../config/variables.robot  # Variables need to be imported before ParseMeasurementData.py
 Library             ../lib/ParseMeasurementData.py    ${LOGGED_PARAMS_DIR}    ${PLOT_DIR}
 Library             DateTime

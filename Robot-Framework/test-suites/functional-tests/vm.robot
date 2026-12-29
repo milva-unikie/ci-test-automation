@@ -57,8 +57,8 @@ Verify EPT is enabled in every VM
 Check Device ID in every VM
     [Documentation]    Check that Device ID is the same in every vm.
     [Tags]             SP-T468  orin-agx  orin-agx-64  orin-nx
-    [Template]         Verify Device ID In VM
     [Setup]            Set Host Device ID
+    [Template]         Verify Device ID In VM
     FOR    ${vm}    IN    @{VM_LIST}
         ${vm}    ${host_device_id}
     END
