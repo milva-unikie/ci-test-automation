@@ -3,12 +3,72 @@
 
 
 *** Settings ***
+Library             ../../lib/TimeLibrary.py
 Library             DateTime
+Resource            ../ssh/command_keywords.resource
+Resource            ../ssh/connection_keywords.resource
 Resource            service_keywords.resource
-Resource            ssh.resource
 
 
 *** Keywords ***
+Wait
+    [Arguments]       ${sec}  ${silently}=${True}  ${log_interval}=5
+    ${time}           Get Time
+    Log               ${time}: waiting for ${sec} sec    console=True
+    IF  ${silently}
+        Sleep         ${sec}
+    ELSE
+        ${steps}        Evaluate    int(${sec}) // ${log_interval}
+        ${remainder}    Evaluate    float(${sec}) % float(${log_interval})
+        FOR    ${i}    IN RANGE    ${steps}
+            Sleep           ${log_interval}
+            ${elapsed_s}    Evaluate    (${i} + 1) * ${log_interval}
+            Log             ${elapsed_s}    console=True
+        END
+        IF  ${remainder} > 0
+            Sleep    ${remainder}
+        END
+    END
+
+Get current timestamp
+    ${current_time}   DateTime.Get Current Date  UTC  exclude_millis=yes
+    RETURN            ${current_time}
+
+Set timestamp
+    [Arguments]          ${timestamp_variable_name}
+    ${current_time}      Get current timestamp
+    Set Global Variable  ${${timestamp_variable_name}}    ${current_time}
+    Log                  Setting timestamp ${timestamp_variable_name}: ${${timestamp_variable_name}}    console=True
+
+Get timezone
+    [Documentation]   Get and return current timezone
+    [Setup]       Switch to vm    ${GUI_VM}  user=${USER_LOGIN}
+    ${output}  Run Command    file /etc/localtime
+    ${timezone}   Extract timezone   ${output}
+    IF    '${timezone}' == 'None'
+        # If timezone has not yet been set it is UTC by default
+        RETURN   UTC
+    ELSE
+        RETURN   ${timezone}
+    END
+
+Set timezone
+    [Documentation]   Set timezone to ${timezone_to_set}
+    [Arguments]       ${timezone_to_set}
+    ${timezone}       Get timezone
+    IF   '${timezone_to_set}' == '${timezone}'   RETURN
+    Switch to vm      ${GUI_VM}  user=${USER_LOGIN}
+    Run Command       givc-cli set-timezone ${timezone_to_set}
+    Wait Until Keyword Succeeds  10s  1s   Verify timezone   ${timezone_to_set}
+    Log               Timezone is ${timezone_to_set}  console=True
+    # For debugging
+    Run Command       timedatectl -a
+
+Verify timezone
+    [Arguments]       ${expected_timezone}
+    ${timezone}       Get timezone
+    Should Be Equal   ${expected_timezone}  ${timezone}    Timezone is ${timezone}, expected ${expected_timezone}
+
 Stop Timesync Daemon
     [Arguments]            ${service_name}=systemd-timesyncd.service
     Run Command            systemctl stop ${service_name}    sudo=True

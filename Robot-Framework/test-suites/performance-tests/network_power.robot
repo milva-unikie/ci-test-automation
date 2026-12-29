@@ -11,6 +11,9 @@ Library             Process
 Library             String
 Resource            ../../resources/measurement_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/process_keywords.resource
+Resource            ../../resources/system/time_keywords.resource
+Resource            ../../resources/variable_keywords.resource
 
 Suite Setup         Run Keywords    Check Network Power Iperf Server Variables
 ...                 AND             Ensure balanced power profile

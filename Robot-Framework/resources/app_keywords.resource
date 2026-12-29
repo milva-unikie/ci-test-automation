@@ -3,12 +3,11 @@
 
 
 *** Settings ***
-Library             ../lib/output_parser.py
-Resource            ../resources/common_keywords.resource
 Resource            ../resources/file_keywords.resource
 Resource            ../resources/gui.resource
-Resource            ../resources/service_keywords.resource
 Resource            ../resources/ssh.resource
+Resource            ../resources/system/process_keywords.resource
+Resource            ../resources/system/service_keywords.resource
 Variables           ../config/apps.json
 
 

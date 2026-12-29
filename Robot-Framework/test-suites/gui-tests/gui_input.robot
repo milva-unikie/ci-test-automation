@@ -5,8 +5,9 @@
 *** Settings ***
 Documentation       Tests for input-related GUI functionality
 
-Resource            ../../resources/gui-vm_keywords.resource
 Resource            ../../resources/gui.resource
+Resource            ../../resources/hardware/audio_keywords.resource
+Resource            ../../resources/hardware/display_keywords.resource
 
 Test Setup          GUI App Test Setup
 Test Teardown       GUI App Test Teardown

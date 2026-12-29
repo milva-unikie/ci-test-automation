@@ -4,11 +4,12 @@
 
 *** Settings ***
 Library             ../lib/SwitchbotLibrary.py  ${SWITCH_TOKEN}  ${SWITCH_SECRET}
-Resource            ../resources/common_keywords.resource
-Resource            ../resources/logging_keywords.resource
+Resource            ../resources/hardware/display_keywords.resource
 Resource            ../resources/network/ping_keywords.resource
+Resource            ../resources/security/logging_keywords.resource
 Resource            ../resources/serial_keywords.resource
 Resource            ../resources/setup_keywords.resource
+Resource            ../resources/system/time_keywords.resource
 
 
 *** Keywords ***

@@ -7,8 +7,9 @@ Resource            ../config/variables.robot  # Variables need to be imported b
 Library             ../lib/MemRecordingProcessing.py    ${LOGGED_PARAMS_DIR}mem_recordings/    ${PLOT_DIR}
 Library             Collections
 Library             OperatingSystem
-Resource            ../resources/common_keywords.resource
 Resource            ../resources/ssh.resource
+Resource            ../resources/system/process_keywords.resource
+Resource            ../resources/system/vm_keywords.resource
 
 
 *** Variables ***

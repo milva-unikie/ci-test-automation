@@ -6,10 +6,9 @@
 Documentation       Check network related security
 
 Resource            ../../resources/device_control.resource
-Resource            ../../resources/network/wifi_keywords.resource
-Resource            ../../resources/security_blacklist_keywords.resource
-Resource            ../../resources/setup_keywords.resource
+Resource            ../../resources/security/blacklist_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/time_keywords.resource
 
 Test Tags           network-security
 

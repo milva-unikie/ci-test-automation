@@ -6,9 +6,11 @@
 Documentation       Check persistence
 
 Resource            ../../resources/device_control.resource
-Resource            ../../resources/gui-vm_keywords.resource
-Resource            ../../resources/setup_keywords.resource
+Resource            ../../resources/hardware/audio_keywords.resource
+Resource            ../../resources/hardware/display_keywords.resource
+Resource            ../../resources/security/killswitch_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/time_keywords.resource
 
 Suite Setup         Persistence Suite Setup
 Suite Teardown      Persistence Suite Teardown

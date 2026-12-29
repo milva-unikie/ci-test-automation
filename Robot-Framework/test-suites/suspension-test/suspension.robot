@@ -5,16 +5,15 @@
 *** Settings ***
 Documentation       Testing automatic suspension
 
-Library             ../../lib/output_parser.py
 Resource            ../../resources/app_keywords.resource
 Resource            ../../resources/device_control.resource
-Resource            ../../resources/gui-vm_keywords.resource
 Resource            ../../resources/gui.resource
+Resource            ../../resources/hardware/display_keywords.resource
 Resource            ../../resources/measurement_keywords.resource
 Resource            ../../resources/network/ping_keywords.resource
-Resource            ../../resources/setup_keywords.resource
 Resource            ../../resources/ssh.resource
 Resource            ../../resources/suspend_diagnostics.resource
+Resource            ../../resources/system/time_keywords.resource
 
 
 *** Test Cases ***

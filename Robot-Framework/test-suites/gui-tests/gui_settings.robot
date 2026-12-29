@@ -5,9 +5,9 @@
 *** Settings ***
 Documentation       Testing settings options
 
-Resource            ../../resources/gui-vm_keywords.resource
 Resource            ../../resources/gui.resource
 Resource            ../../resources/network/wifi_keywords.resource
+Resource            ../../resources/system/time_keywords.resource
 
 Test Setup          GUI App Test Setup
 Test Teardown       GUI App Test Teardown

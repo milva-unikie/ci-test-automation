@@ -10,7 +10,8 @@ Library             OperatingSystem
 Library             SSHLibrary
 Library             String
 Resource            ../../config/variables.robot
-Resource            ../common_keywords.resource
+Resource            ../variable_keywords.resource
+Resource            command_keywords.resource
 
 
 *** Variables ***

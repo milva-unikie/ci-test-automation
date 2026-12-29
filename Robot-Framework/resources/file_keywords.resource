@@ -85,6 +85,13 @@ Get File Content Or Default
         RETURN    ${default}
     END
 
+Search nix store
+    [Documentation]      Search a file containing string argument in the target nix store.
+    [Arguments]          ${string}
+    ${path}              Run Command       ls /nix/store | grep ${string} | grep -v cfg
+    Should Not Be Empty  ${path}           File not found from the target /nix/store
+    RETURN               /nix/store/${path}
+
 Transfer Shell Script To DUT
     [Arguments]        ${source_path}   ${file_name}   ${target_path}
     Put File           ${source_path}/${file_name}    ${target_path}

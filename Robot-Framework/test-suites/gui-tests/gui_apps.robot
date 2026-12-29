@@ -7,6 +7,8 @@ Documentation       Testing applications via GUI
 
 Resource            ../../resources/app_keywords.resource
 Resource            ../../resources/gui.resource
+Resource            ../../resources/system/process_keywords.resource
+Resource            ../../resources/system/sysinfo_keywords.resource
 
 Test Setup          GUI App Test Setup
 Test Teardown       GUI App Test Teardown

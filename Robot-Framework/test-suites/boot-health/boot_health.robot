@@ -8,8 +8,8 @@ Documentation       Validate boot-time records and boot diagnostics collected by
 Resource            ../../resources/device_control.resource
 Resource            ../../resources/performance_data_processing.resource
 Resource            ../../resources/serial_keywords.resource
-Resource            ../../resources/service_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/vm_keywords.resource
 Variables           ../../lib/performance_thresholds.py
 
 Suite Teardown      Close All Connections

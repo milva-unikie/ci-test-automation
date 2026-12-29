@@ -7,16 +7,16 @@ Documentation       Gathering performance data
 
 Library             ../../lib/output_parser.py
 Library             Collections
-Library             DateTime
 Library             OperatingSystem
 Library             String
 Resource            ../../resources/measurement_keywords.resource
 Resource            ../../resources/mem_recording_keywords.resource
 Resource            ../../resources/performance_data_processing.resource
 Resource            ../../resources/performance_keywords.resource
-Resource            ../../resources/serial_keywords.resource
 Resource            ../../resources/setup_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/time_keywords.resource
+Resource            ../../resources/system/vm_keywords.resource
 
 Suite Setup         Switch to vm   ${HOST}
 

@@ -7,14 +7,14 @@ Documentation       Check security in logs
 
 Library             Collections
 Library             DateTime
-Library             String
 Resource            ../../resources/device_control.resource
-Resource            ../../resources/logging_keywords.resource
 Resource            ../../resources/network/wifi_keywords.resource
-Resource            ../../resources/service_keywords.resource
-Resource            ../../resources/setup_keywords.resource
+Resource            ../../resources/security/grafana_keywords.resource
+Resource            ../../resources/security/logging_keywords.resource
 Resource            ../../resources/ssh.resource
-Resource            ../../resources/time_keywords.resource
+Resource            ../../resources/system/sysinfo_keywords.resource
+Resource            ../../resources/system/time_keywords.resource
+Resource            ../../resources/system/vm_keywords.resource
 
 Suite Setup         Logging Setup
 

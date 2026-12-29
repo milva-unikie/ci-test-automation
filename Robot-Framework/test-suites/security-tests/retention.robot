@@ -5,8 +5,6 @@
 *** Settings ***
 Documentation       Checking retention policies
 
-Resource            ../../resources/device_control.resource
-Resource            ../../resources/service_keywords.resource
 Resource            ../../resources/setup_keywords.resource
 Resource            ../../resources/ssh.resource
 

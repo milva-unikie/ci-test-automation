@@ -8,6 +8,7 @@ Documentation       Testing launching files
 Resource            ../../resources/app_keywords.resource
 Resource            ../../resources/file_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/process_keywords.resource
 
 Test Tags           files  bat  lenovo-x1  darter-pro
 

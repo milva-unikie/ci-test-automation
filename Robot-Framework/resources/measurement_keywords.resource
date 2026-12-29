@@ -7,10 +7,12 @@ Resource            ../config/variables.robot  # Variables need to be imported b
 Library             ../lib/ParseMeasurementData.py    ${LOGGED_PARAMS_DIR}    ${PLOT_DIR}
 Library             DateTime
 Library             SSHLibrary
-Resource            ../resources/common_keywords.resource
 Resource            ../resources/file_keywords.resource
 Resource            ../resources/performance_keywords.resource
 Resource            ../resources/ssh.resource
+Resource            ../resources/system/process_keywords.resource
+Resource            ../resources/system/time_keywords.resource
+Resource            ../resources/variable_keywords.resource
 
 
 *** Variables ***

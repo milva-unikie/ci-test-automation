@@ -5,13 +5,13 @@
 *** Settings ***
 Documentation       Testing power consumption with different power profiles on Lenovo-X1
 
-Library             ../../lib/output_parser.py
-Resource            ../../resources/gui-vm_keywords.resource
 Resource            ../../resources/gui.resource
+Resource            ../../resources/hardware/display_keywords.resource
 Resource            ../../resources/measurement_keywords.resource
 Resource            ../../resources/performance_keywords.resource
 Resource            ../../resources/setup_keywords.resource
 Resource            ../../resources/ssh/connection_keywords.resource
+Resource            ../../resources/system/time_keywords.resource
 
 Test Tags           power-profiles  lenovo-x1  lab-only
 

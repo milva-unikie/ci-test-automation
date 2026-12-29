@@ -6,6 +6,7 @@
 Documentation       Test WireGuard VPN connections through the GUI
 
 Resource            ../../resources/gui.resource
+Resource            ../../resources/system/process_keywords.resource
 
 Test Setup          Prepare WireGuard Test
 Test Teardown       Clean Up WireGuard Test

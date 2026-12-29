@@ -5,12 +5,11 @@
 *** Settings ***
 Documentation       Testing Network VM
 
+Library             String
 Resource            ../../resources/device_control.resource
-Resource            ../../resources/file_keywords.resource
 Resource            ../../resources/network/wifi_keywords.resource
-Resource            ../../resources/service_keywords.resource
 Resource            ../../resources/ssh/connection_keywords.resource
-Resource            ../../resources/virtualization_keywords.resource
+Resource            ../../resources/system/service_keywords.resource
 
 Test Tags           net-vm  bat
 
@@ -95,3 +94,42 @@ Check net-vm hostname failure
         Log Error   AGX Hostname      Hostname was wrong (Actual net-vm hostname: ${NETVM_NAME}, Should be: ${STATIC_NETVM_NAME})
         SKIP        Known issue: SSRCSP-9287 (Actual net-vm hostname: ${NETVM_NAME}, Should be: ${STATIC_NETVM_NAME})
     END
+
+Verify microvm PCI device passthrough
+    [Documentation]     Verify that proper PCI devices have been passed through to the VM
+    [Arguments]    ${vmname}
+    Switch to vm   ${vmname}
+    @{pciids}      Get list of PCI IDs
+    Switch to vm   ${HOST}
+    @{pcipassthrus}     Get microvm PCI passthrough list    vmname=${vmname}
+    FOR    ${pcipass}    IN    @{pcipassthrus}
+        ${pciidpass}     Get PCI ID from PCI Address    address=${pcipass}
+	Log    Checking if PCI ID has been passed through to VM
+	Should Contain    ${pciids}    ${pciidpass}
+    END
+
+Get list of PCI IDs
+    [Documentation]     Runs lspci and returns VENDORID:DEVICEID pairs
+    ...                 Pre-condition: requires active ssh connection to either
+    ...                                host or one of the VMs, and ability run
+    ...                                lspci in the target.
+    ${cmd}     Set Variable    lspci -n | cut -d ' ' -f 4
+    ${output}    Run Command    ${cmd}
+    @{lines}     Split To Lines    ${output}
+    RETURN       @{lines}
+
+Get microvm PCI passthrough list
+    [Documentation]     Returns PCI Addresses, like 0001:01:00.0
+    ...                 Pre-condition: requires active ssh connection to ghaf host
+    [Arguments]    ${vmname}
+    ${output}      Run Command    cat /var/lib/microvms/${vmname}/booted/share/microvm/pci-devices   sudo=True
+    @{lines}       Split To Lines    ${output}
+    RETURN         @{lines}
+
+Get PCI ID from PCI Address
+    [Documentation]     Gets VENDORID:DEVICEID pair from sysfs
+    [Arguments]     ${address}
+    ${cmd}          Set Variable    VENDOR=$(cut -c 3-7 /sys/bus/pci/devices/${address}/vendor) && DEVICE=$(cut -c 3-7 /sys/bus/pci/devices/${address}/device) && echo "$VENDOR:$DEVICE"
+    ${output}       Run Command    ${cmd}
+    ${stripped}     Strip String    ${output}
+    RETURN          ${stripped}

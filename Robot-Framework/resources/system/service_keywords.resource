@@ -3,7 +3,8 @@
 
 
 *** Settings ***
-Resource            ../resources/ssh/command_keywords.resource
+Library             ../../lib/output_parser.py
+Resource            ../ssh/command_keywords.resource
 
 
 *** Keywords ***

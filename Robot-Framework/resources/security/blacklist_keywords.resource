@@ -5,8 +5,8 @@
 *** Settings ***
 Documentation       Shared keywords for external blacklisting checks and recovery
 
-Resource            ../resources/serial_keywords.resource
-Resource            ../resources/ssh/connection_keywords.resource
+Resource            ../serial_keywords.resource
+Resource            ../ssh/connection_keywords.resource
 
 
 *** Keywords ***

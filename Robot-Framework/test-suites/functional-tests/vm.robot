@@ -5,12 +5,13 @@
 *** Settings ***
 Documentation       Tests that are run in every VM
 
-Library             ../../lib/output_parser.py
 Library             Collections
 Resource            ../../resources/device_control.resource
 Resource            ../../resources/network/ping_keywords.resource
-Resource            ../../resources/service_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/service_keywords.resource
+Resource            ../../resources/system/sysinfo_keywords.resource
+Resource            ../../resources/system/vm_keywords.resource
 
 Suite Setup         VM Suite Setup
 

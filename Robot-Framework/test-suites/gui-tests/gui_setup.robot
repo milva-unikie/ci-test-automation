@@ -5,9 +5,9 @@
 *** Settings ***
 Documentation       Testing setup
 
-Resource            ../../resources/gui-vm_keywords.resource
 Resource            ../../resources/gui.resource
 Resource            ../../resources/setup_keywords.resource
+Resource            ../../resources/system/time_keywords.resource
 
 Test Tags           gui-setup  lenovo-x1  darter-pro
 

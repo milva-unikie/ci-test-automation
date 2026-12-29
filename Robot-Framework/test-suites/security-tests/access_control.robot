@@ -7,6 +7,7 @@ Documentation       Verify access rights and isolation across memory zones, virt
 
 Resource            ../../resources/file_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/vm_keywords.resource
 
 Suite Setup         Setup
 

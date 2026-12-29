@@ -15,7 +15,7 @@ Resource            ../../resources/performance_keywords.resource
 Resource            ../../resources/serial_keywords.resource
 Resource            ../../resources/setup_keywords.resource
 Resource            ../../resources/ssh.resource
-Variables           ../../lib/performance_thresholds.py
+Resource            ../../resources/system/time_keywords.resource
 
 Suite Teardown      Close All Connections
 Test Teardown       Boot Time Test Teardown

@@ -7,8 +7,10 @@ Documentation       Common system tests on host
 
 Library             ../../lib/output_parser.py
 Resource            ../../resources/serial_keywords.resource
-Resource            ../../resources/service_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/service_keywords.resource
+Resource            ../../resources/system/sysinfo_keywords.resource
+Resource            ../../resources/system/vm_keywords.resource
 
 Suite Setup         Switch to vm   ${HOST}
 

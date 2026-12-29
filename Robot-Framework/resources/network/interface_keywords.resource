@@ -5,6 +5,7 @@
 *** Settings ***
 Documentation       Network interface and VM IP keywords.
 
+Library             ../../lib/output_parser.py
 Library             String
 Resource            ../ssh/command_keywords.resource
 

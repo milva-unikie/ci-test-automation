@@ -5,12 +5,13 @@
 *** Settings ***
 Documentation       Check killswitch functionality
 
-Resource            ../../resources/audio_and_video_keywords.resource
-Resource            ../../resources/gui-vm_keywords.resource
+Resource            ../../resources/hardware/audio_keywords.resource
+Resource            ../../resources/hardware/camera_keywords.resource
 Resource            ../../resources/network/bluetooth_keywords.resource
 Resource            ../../resources/network/interface_keywords.resource
 Resource            ../../resources/network/ping_keywords.resource
 Resource            ../../resources/network/wifi_keywords.resource
+Resource            ../../resources/security/killswitch_keywords.resource
 Resource            ../../resources/ssh.resource
 
 Test Tags           killswitch  lenovo-x1  darter-pro

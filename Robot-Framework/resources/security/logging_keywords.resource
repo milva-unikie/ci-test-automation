@@ -4,7 +4,7 @@
 
 *** Settings ***
 Library             String
-Resource            ssh.resource
+Resource            ../ssh.resource
 
 
 *** Keywords ***

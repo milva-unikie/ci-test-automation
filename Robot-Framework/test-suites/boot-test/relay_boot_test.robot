@@ -9,11 +9,11 @@ Library             ../../lib/output_parser.py
 Resource            ../../resources/boot_time_keywords.resource
 Resource            ../../resources/device_control.resource
 Resource            ../../resources/file_keywords.resource
-Resource            ../../resources/logging_keywords.resource
 Resource            ../../resources/network/ping_keywords.resource
+Resource            ../../resources/security/logging_keywords.resource
 Resource            ../../resources/serial_keywords.resource
-Resource            ../../resources/service_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/service_keywords.resource
 
 Suite Teardown      Teardown
 

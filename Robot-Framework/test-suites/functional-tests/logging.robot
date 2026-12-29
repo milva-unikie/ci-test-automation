@@ -5,17 +5,17 @@
 *** Settings ***
 Documentation       Testing logging
 
-Library             ../../lib/helper_functions.py
 Library             ../../lib/JenkinsContext.py
 Library             Collections
-Library             DateTime
-Library             OperatingSystem
 Resource            ../../resources/device_control.resource
-Resource            ../../resources/logging_keywords.resource
 Resource            ../../resources/measurement_keywords.resource
 Resource            ../../resources/network/ping_keywords.resource
-Resource            ../../resources/service_keywords.resource
+Resource            ../../resources/security/grafana_keywords.resource
+Resource            ../../resources/security/logging_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/service_keywords.resource
+Resource            ../../resources/system/sysinfo_keywords.resource
+Resource            ../../resources/system/vm_keywords.resource
 
 Suite Setup         Logging Suite Setup
 

@@ -6,10 +6,10 @@
 Documentation       Test device visibility in fleetdm
 
 Library             ../../lib/helper_functions.py
-Library             DateTime
 Library             Process
 Library             String
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/sysinfo_keywords.resource
 
 Suite Setup         FleetDM Setup
 

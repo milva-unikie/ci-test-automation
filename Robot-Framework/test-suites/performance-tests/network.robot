@@ -6,14 +6,12 @@
 Documentation       Network performance tests
 ...                 Requires iperf installed on test running PC (sudo apt install iperf)
 
-Library             ../../lib/output_parser.py
 Library             Collections
 Library             Process
 Resource            ../../resources/performance_data_processing.resource
-Resource            ../../resources/performance_keywords.resource
-Resource            ../../resources/serial_keywords.resource
 Resource            ../../resources/setup_keywords.resource
 Resource            ../../resources/ssh.resource
+Resource            ../../resources/system/process_keywords.resource
 
 Suite Setup         Run Keywords  Switch to vm    ${NET_VM}
 ...                 AND  Run iperf server on DUT

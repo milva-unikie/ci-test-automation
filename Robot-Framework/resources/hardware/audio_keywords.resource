@@ -3,11 +3,10 @@
 
 
 *** Settings ***
-Library             ../lib/output_parser.py
-Library             DateTime
+Library             ../../lib/output_parser.py
 Library             String
-Resource            ../resources/file_keywords.resource
-Resource            ../resources/ssh.resource
+Resource            ../file_keywords.resource
+Resource            ../ssh.resource
 
 
 *** Variables ***
@@ -15,38 +14,6 @@ ${AUDIO_DIR}        ${OUTPUT_DIR}/outputs/audio
 
 
 *** Keywords ***
-Check camera
-    [Arguments]    ${vm}   ${expected}
-    Switch to vm   ${vm}
-    ${output}      Run Command      v4l2-ctl --list-devices    sudo=True
-    ${status}      Run Keyword And Return Status    Should Contain  ${output}  /dev/video
-    IF    ${status} != ${expected}
-        FAIL       Expected availability of camera: ${expected}, in fact: ${status}
-    END
-
-Attach integrated camera
-    [Arguments]    ${vm}
-    [Setup]        Switch to vm    ${GUI_VM}  user=${USER_LOGIN}
-    Log            Attaching camera to ${vm}    console=True
-    Run Command    vhotplugcli usb attach --tag cam --vm ${vm}
-    Check integrated camera VM   ${vm}
-    Switch to vm   ${vm}
-    Wait Until Keyword Succeeds    5x    1s    Run Command     ls /dev/video*
-
-Detach integrated camera
-    [Setup]        Switch to vm    ${GUI_VM}  user=${USER_LOGIN}
-    Log            Detaching camera    console=True
-    Run Command    vhotplugcli usb detach --tag cam
-    Check integrated camera VM   null
-
-Check integrated camera VM
-    [Arguments]    ${vm}
-    [Setup]        Switch to vm    ${GUI_VM}  user=${USER_LOGIN}
-    ${expected_state}      Set Variable If    '${vm}' == 'null'   true   false
-    ${output}              Run Command        vhotplugcli usb list --tag cam
-    Should Match Regexp    ${output}    (?m)^\\s*vm\\s*:\\s*${vm}$
-    Should Match Regexp    ${output}    (?m)^\\s*disconnected\\s*:\\s*${expected_state}$
-
 Record Audio And Verify
     [Documentation]  Record short audio with pulseaudio tool.
     ...    Verify audio clip is longer than ${expected_duration}, has higher bitrate than ${expected_bitrate} and higher mean volume than ${volume_limit}.
@@ -141,39 +108,26 @@ Check Bitrate
     ${bitrate}       Get Bitrate   ${audiofile}
     Should Be True   ${bitrate} > ${expected_bitrate}
 
-Verify Video File
-    [Documentation]  Verify that file size is not 0 and that video is not all black
-    [Arguments]  ${id}
-    ${video_files}      Run Command  ls -la /tmp/
-    Should Contain      ${video_files}  video${id}.avi
-    ${out}              Run Command  du -sh /tmp/video${id}.avi
-    ${size}             Get Regexp Matches  ${out}  (?m)(\\d{1,4})(.*\\s*video.*)  1
-    Should Be True      ${size}[0] > 0  msg=Video was not properly captured.
-    Verify Video Has Different Colors  /tmp/video${id}.avi  ${id}
-    [Teardown]   Save video file   /tmp/video${id}.avi   ${id}
+Get volume level
+    [Documentation]   Get and return current volume value
+    [Setup]           Switch to vm    ${GUI_VM}  user=${USER_LOGIN}
+    ${pamixer}        Search nix store   pamixer
+    ${volume}         Run Command    ${pamixer}/bin/pamixer --get-volume
+    RETURN            ${volume}
 
-Verify Video Has Different Colors
-    [Documentation]  Take frames from video and check that image is not all same color
-    [Arguments]  ${video}  ${id}
-    Remove file          /tmp/video_frame*   sudo=True  rc_match=skip
-    # Save one frame from the video 1 second before it ends
-    Run Command          ffmpeg -sseof -1 -i ${video} -frames:v 1 /tmp/video_frame%01d.png  sudo=True
-    SSHLibrary.Get File  /tmp/video_frame1.png   ${VIDEO_DIR}/video_frame${id}.png
-    Run                  magick ${VIDEO_DIR}/video_frame${id}.png -identify ${VIDEO_DIR}/colors.txt
-    Should Not Be Empty  ${VIDEO_DIR}/colors.txt  Failed to identify colors
+Get mute status
+    [Documentation]   Get and return current mute status
+    [Setup]           Switch to vm    ${GUI_VM}  user=${USER_LOGIN}
+    ${pamixer}        Search nix store   pamixer
+    ${mute}           Run Command    ${pamixer}/bin/pamixer --get-mute
+    RETURN            ${mute}
 
-    # Check that all colors are not the same
-    ${line}             Run  cat ${VIDEO_DIR}/colors.txt | tail -1
-    ${color}            Get Regexp Matches  ${line}  (?im)(.*:)(\\s.\\d{1,3},\\d{1,3},\\d{1,3}.)(\\s.*\\s)(.*)  4
-    ${all_lines}        Run  cat ${VIDEO_DIR}/colors.txt
-    ${matching_lines}   Get Lines Containing String   ${all_lines}  ${color}[0]
-    ${line_count}       Get Line Count  ${matching_lines}
-    ${lines}            Run  wc ${VIDEO_DIR}/colors.txt -l
-    ${splitted_lines}   Split String  ${lines}
-    Should Be True      ${line_count} < (${splitted_lines}[0]-${1})  msg=Captured video contains only one color. Maybe lid is closed?
-
-Save video file
-    [Documentation]   Save the video for debugging. File is converted to mp4 because avi files are not saved from the agent.
-    [Arguments]    ${video_file}  ${id}
-    Run Command    ffmpeg -y -i ${video_file} -c copy /tmp/video${id}.mp4
-    SSHLibrary.Get File  /tmp/video${id}.mp4   ${VIDEO_DIR}/video${id}.mp4
+Set volume
+    [Documentation]   Set volume to ${volume_to_set}
+    [Arguments]       ${volume_to_set}
+    [Setup]           Switch to vm    ${GUI_VM}
+    ${path}           Search nix store   pamixer
+    Run Command       ${path}/bin/pamixer --set-volume ${volume_to_set}  sudo=True
+    ${volume}         Run Command    ${path}/bin/pamixer --get-volume
+    Log               Volume is ${volume}   console=True
+    Should Be Equal   ${volume_to_set}    ${volume}
