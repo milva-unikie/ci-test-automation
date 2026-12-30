@@ -70,6 +70,7 @@ Turn Laptop On and Connect
 Soft Reboot Device And Connect
     [Documentation]  Reboot device from command line, reconnect and log in when testing a laptop.
     ...              By default laptops are rebooted from ${GUI_VM} and Orins from ${HOST}.
+    ...              Save UART boot output when a serial port is configured.
     ...              If recovery fails, try a hard reboot and report the soft reboot failure.
     [Tags]           robot:stop-on-failure
     [Arguments]      ${login}=True   ${vm}=${EMPTY}
@@ -77,9 +78,23 @@ Soft Reboot Device And Connect
         ${vm}   Set Variable If   ${IS_LAPTOP}   ${GUI_VM}   ${HOST}
     END
     ${reboot_log_since}    Get Time    epoch
+    ${capture_started}    Set Variable    ${False}
     TRY
-        Soft Reboot Device    ${vm}
-        Connect After Reboot    soft_reboot=True    retry=90s
+        TRY
+            IF    not $UART_CAPTURE_ACTIVE
+                ${run_id}    DateTime.Get Current Date    time_zone=UTC    result_format=%Y%m%dT%H%M%S.%fZ
+                ${uart_file}    Set Variable    ${BOOT_DIAGNOSTICS_DIR}/${BUILD_ID}_soft-reboot_${run_id}.txt
+                Run Keyword And Warn On Failure    Start UART Log Capture    ${uart_file}
+                ${capture_started}    Set Variable    ${UART_CAPTURE_ACTIVE}
+            END
+            Soft Reboot Device    ${vm}
+            Connect After Reboot    soft_reboot=True    retry=90s
+        FINALLY
+            IF    $capture_started
+                Run Keyword And Warn On Failure    Delete All Ports
+                Set Global Variable    ${UART_CAPTURE_ACTIVE}    ${False}
+            END
+        END
         IF    ${IS_LAPTOP} and ${login}
             Login to laptop
         ELSE IF   ${IS_ORIN}

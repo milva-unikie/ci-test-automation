@@ -482,19 +482,25 @@ Start UART Log Capture
         Set Global Variable    ${UART_CAPTURE_ACTIVE}    ${False}
         RETURN
     END
-    Create Directory   ${BOOT_DIAGNOSTICS_DIR}
-    ${test_name}       Replace String     ${TEST_NAME}   ${SPACE}   _
-    ${capture_file}    Set Variable If    '${log_file}' == '${EMPTY}'    ${BOOT_DIAGNOSTICS_DIR}/${BUILD_ID}_${test_name}.txt    ${log_file}
+    IF    $log_file == ''
+        ${test_name}    Replace String    ${TEST_NAME}    ${SPACE}    _
+        ${log_file}    Set Variable    ${BOOT_DIAGNOSTICS_DIR}/${BUILD_ID}_${test_name}.txt
+    END
     ${status}    Open Serial Port    timeout=5.0
     IF    not ${status}
         Log To Console    Failed to open serial port for UART capture.
         Set Global Variable    ${UART_CAPTURE_ACTIVE}    ${False}
         RETURN
     END
+    TRY
+        OperatingSystem.Create File    ${log_file}
+    EXCEPT    AS    ${error}
+        Run Keyword And Warn On Failure    Delete Port    ${SERIAL_PORT}
+        FAIL    ${error}
+    END
     Set Global Variable    ${UART_CAPTURE_ACTIVE}    ${True}
-    Set Global Variable    ${UART_CAPTURE_FILE}      ${capture_file}
+    Set Global Variable    ${UART_CAPTURE_FILE}      ${log_file}
     Set Global Variable    ${UART_COMPLETION_MARKER_FOUND}    ${False}
-    OperatingSystem.Create File    ${UART_CAPTURE_FILE}
 
 Drain Serial Output
     [Documentation]    Drain pending serial output until idle or timeout, optionally appending normalized output to the UART log file.
