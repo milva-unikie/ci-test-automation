@@ -103,6 +103,8 @@ Run Nix Shell
     SSHLibrary.Read Until     [nix-shell:
 
 Log Error
-    [Documentation]   Send a log about an error to Grafana
+    [Documentation]   Send a log about an error to Grafana. Requires an connection to the device.
+    ...    Find existing contexts in the Grafana Context column of [/list_of_skipped_tests.md|list_of_skipped_tests.md].
+    ...    When adding a use of this keyword, add your entry and its context to that list in the same change.
     [Arguments]    ${context}    ${message}
     Run Command    logger --priority=user.info "ROBOT_LOG (${context}): ${message} | device=${DEVICE_TYPE}, job=${JOB}"

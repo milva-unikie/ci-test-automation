@@ -26,9 +26,14 @@ Check device status on FleetDM
     Wait Until Keyword Succeeds  31s  10s  Check device on fleetdm
     Log To Console      FleetDM updated device status to 'online'
     # FleetDM server long update_interval (1h) causes this check to fail sometimes.
-    # If update_interval gets decreased this check could be enabled
-    # Wait Until Keyword Succeeds  31s  10s  Check fleetdm shows correct device start time
-    # Log To Console      Device start time on FleetDM checked
+    # If update_interval gets decreased this skip could be removed
+    TRY
+        Wait Until Keyword Succeeds    31s    10s    Check fleetdm shows correct device start time
+    EXCEPT
+        Run Keyword And Ignore Error    Log Error    FleetDM boot time    FleetDM device start time check failed.
+        SKIP    FleetDM device start time check failed after retries.
+    END
+    Log To Console      Device start time on FleetDM checked
 
 
 *** Keywords ***
@@ -65,9 +70,10 @@ Check fleetdm shows correct device start time
     # FleetDM server detail_update_interval is 1h
     ${tolerance}         Set Variable    3700
     ${output}            Check device on fleetdm
-    ${fleet_time}        Get Lines Containing String  ${output.stdout}  "last_restarted_at":
-    ${fleet_time}        Replace String Using Regexp    ${fleet_time}    .*"(.*?)".*    \\1
-    ${fleet_time}        Get Epoch Time    ${fleet_time}
+    ${hosts}             Evaluate    json.loads($output.stdout)["hosts"]    json
+    ${online_hosts}      Evaluate    [host for host in $hosts if host["status"] == "online"]
+    Length Should Be     ${online_hosts}    1    Expected one online FleetDM host matching the device query.
+    ${fleet_time}        Get Epoch Time    ${online_hosts}[0][last_restarted_at]
     ${device_time}       Get Timestamp of Last Boot
     # datetime cannot handle UTC timezone name
     ${device_time}       Replace String    ${device_time}    UTC    +00:00

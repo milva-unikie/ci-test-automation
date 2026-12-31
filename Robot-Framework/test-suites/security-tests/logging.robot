@@ -76,7 +76,6 @@ Check Grafana log forwarding after disconnected state
 
     Wait Until Keyword Succeeds  120s  5s  Check VM Log on Grafana     ${id}   ${ADMIN_VM}   5m   ${True}   logtest1_${BUILD_ID}
     Log To Console               Checked that log is forwarded after clearing the iptables rule by reboot
-    [Teardown]       Run Keyword If Test Failed    Handle Grafana Log Check Failure
 
 Persist journal upload cursors across reboots
     [Documentation]    Verify that rebooting audio-vm does not replay journal entries already received by admin-vm.
@@ -204,11 +203,4 @@ Restore Time And Verify Log Sealing In VMs
         EXCEPT    AS    ${error}
             Set To Dictionary    ${failures}    ${vm}=Clock restore: ${error}
         END
-    END
-
-Handle Grafana Log Check Failure
-    Reboot Orin if ssh connection dropped
-    IF    'Logs check status is False, but expected True' in $TEST_MESSAGE
-        Log Error   Rate limit  Check Grafana log forwarding after disconnected state failed (${TEST MESSAGE})
-        SKIP        Known Issue: SSRCSP-8202 (${TEST MESSAGE})
     END

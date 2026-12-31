@@ -37,11 +37,12 @@ Killswitch disconnects microphone
 Killswitch blocks all devices at once
     [Documentation]  Verify that ghaf-killswitch block --all and unblock --all change all device states
     [Tags]           SP-T368  bat  lab-only
+    [Setup]          Attach integrated camera   ${BUSINESS_VM}
     Set all devices state      blocked
     Verify all devices state   blocked
     Set all devices state      unblocked
     Verify all devices state   unblocked
-    [Teardown]       Set all devices state   unblocked
+    [Teardown]       Run Keywords   Set all devices state   unblocked   AND    Detach integrated camera
 
 Killswitch disconnects WLAN
     [Documentation]  Verify that killswitch disconnects wi-fi connection and makes interface unavailable
